@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Xenhanced"
+  },
+  "extensionDescription": {
+    "message": "Modular local enhancements for Twitter/X."
+  },
+  "locationDetectionName": {
+    "message": "Location Detection"
+  },
+  "locationDetectionDescription": {
+    "message": "Display inferred user locations directly inside tweets."
+  },
+  "detectingLocation": {
+    "message": "Detecting location..."
+  },
+  "unableToDetectLocation": {
+    "message": "Unable to detect location"
+  },
+  "locationUnavailable": {
+    "message": "Location unavailable"
+  },
+  "loginRequired": {
+    "message": "You need to login for the extension to work"
+  }
+}
