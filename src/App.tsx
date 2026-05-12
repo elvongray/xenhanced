@@ -4,15 +4,14 @@ import type { SettingsResponse } from './core/messaging/messages'
 import { LOCATION_FEATURE_ID } from './features/location-detection/shared/constants'
 
 function App() {
-  const [enabled, setEnabled] = useState(true)
-  const [loading, setLoading] = useState(true)
   const [isExtensionContext] = useState(
     () => typeof chrome !== 'undefined' && Boolean(chrome.runtime?.id),
   )
+  const [enabled, setEnabled] = useState(true)
+  const [loading, setLoading] = useState(isExtensionContext)
 
   useEffect(() => {
     if (!isExtensionContext) {
-      setLoading(false)
       return
     }
 

@@ -1,8 +1,11 @@
+import type { LocationDetectionResult } from '../../features/location-detection/shared/types'
+
 export type LocationDetectMessage = {
   type: 'location.detect'
   payload: {
     handle: string
     bypassFailedCache?: boolean
+    baseUrl?: string
   }
 }
 
@@ -10,6 +13,7 @@ export type LocationRetryMessage = {
   type: 'location.retry'
   payload: {
     handle: string
+    baseUrl?: string
   }
 }
 
@@ -51,9 +55,20 @@ export type SettingsResponse = {
   locationDetectionEnabled: boolean
 }
 
+export type LocationDetectionResponse = {
+  ok: true
+  result: LocationDetectionResult
+}
+
+export type ErrorResponse = {
+  ok: false
+  error: string
+}
+
 export type MessageResponse =
   | SettingsResponse
+  | LocationDetectionResponse
+  | ErrorResponse
   | {
-      ok: boolean
-      error?: string
+      ok: true
     }
