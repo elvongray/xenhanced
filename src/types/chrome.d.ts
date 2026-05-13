@@ -3,7 +3,6 @@ declare namespace chrome {
     const id: string | undefined
 
     function getURL(path: string): string
-    function getMessage(messageName: string): string
 
     const onMessage: {
       addListener(
@@ -62,5 +61,9 @@ declare namespace chrome {
       id?: number
       url?: string
     }
+  }
+
+  namespace i18n {
+    function getMessage(messageName: string): string
   }
 }

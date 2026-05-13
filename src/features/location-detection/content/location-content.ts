@@ -1,4 +1,7 @@
-import type { LocationDetectionResponse } from '../../../core/messaging/messages'
+import {
+  MESSAGE_TYPES,
+  type LocationDetectionResponse,
+} from '../../../core/messaging/messages'
 import { sendMessage } from '../../../core/messaging/send-message'
 import { debugLog, debugWarn } from '../../../core/utils/debug'
 import {
@@ -111,14 +114,14 @@ async function processTweet(tweet: Element, retry = false) {
   try {
     const response = retry
       ? await sendMessage<LocationDetectionResponse>({
-          type: 'location.retry',
+          type: MESSAGE_TYPES.locationRetry,
           payload: {
             handle,
             baseUrl: window.location.href,
           },
         })
       : await sendMessage<LocationDetectionResponse>({
-          type: 'location.detect',
+          type: MESSAGE_TYPES.locationDetect,
           payload: {
             handle,
             baseUrl: window.location.href,
@@ -130,6 +133,12 @@ async function processTweet(tweet: Element, retry = false) {
     }
 
     tweet.setAttribute(STATUS_ATTRIBUTE, response.result.status)
+    if (response.result.status === 'unavailable') {
+      debugWarn('location-content', 'Location result unavailable', {
+        handle,
+        reason: response.result.reason,
+      })
+    }
     renderResultBadge(container, response.result, () => {
       void processTweet(tweet, true)
     })

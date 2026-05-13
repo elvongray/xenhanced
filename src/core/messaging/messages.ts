@@ -1,7 +1,16 @@
 import type { LocationDetectionResult } from '../../features/location-detection/shared/types'
 
+export const MESSAGE_TYPES = {
+  locationDetect: 'location.detect',
+  locationRetry: 'location.retry',
+  settingsGet: 'settings.get',
+  settingsUpdate: 'settings.update',
+  featureEnable: 'feature.enable',
+  featureDisable: 'feature.disable',
+} as const
+
 export type LocationDetectMessage = {
-  type: 'location.detect'
+  type: typeof MESSAGE_TYPES.locationDetect
   payload: {
     handle: string
     bypassFailedCache?: boolean
@@ -10,7 +19,7 @@ export type LocationDetectMessage = {
 }
 
 export type LocationRetryMessage = {
-  type: 'location.retry'
+  type: typeof MESSAGE_TYPES.locationRetry
   payload: {
     handle: string
     baseUrl?: string
@@ -18,11 +27,11 @@ export type LocationRetryMessage = {
 }
 
 export type SettingsGetMessage = {
-  type: 'settings.get'
+  type: typeof MESSAGE_TYPES.settingsGet
 }
 
 export type SettingsUpdateMessage = {
-  type: 'settings.update'
+  type: typeof MESSAGE_TYPES.settingsUpdate
   payload: {
     featureId: string
     enabled: boolean
@@ -30,14 +39,14 @@ export type SettingsUpdateMessage = {
 }
 
 export type FeatureEnableMessage = {
-  type: 'feature.enable'
+  type: typeof MESSAGE_TYPES.featureEnable
   payload: {
     featureId: string
   }
 }
 
 export type FeatureDisableMessage = {
-  type: 'feature.disable'
+  type: typeof MESSAGE_TYPES.featureDisable
   payload: {
     featureId: string
   }

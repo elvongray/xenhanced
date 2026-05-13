@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { sendMessage } from './core/messaging/send-message'
-import type { SettingsResponse } from './core/messaging/messages'
+import {
+  MESSAGE_TYPES,
+  type SettingsResponse,
+} from './core/messaging/messages'
 import { LOCATION_FEATURE_ID } from './features/location-detection/shared/constants'
 
 function App() {
@@ -15,7 +18,7 @@ function App() {
       return
     }
 
-    void sendMessage<SettingsResponse>({ type: 'settings.get' })
+    void sendMessage<SettingsResponse>({ type: MESSAGE_TYPES.settingsGet })
       .then((settings) => {
         setEnabled(settings.locationDetectionEnabled)
       })
@@ -30,7 +33,7 @@ function App() {
     }
 
     await sendMessage({
-      type: 'settings.update',
+      type: MESSAGE_TYPES.settingsUpdate,
       payload: {
         featureId: LOCATION_FEATURE_ID,
         enabled: nextEnabled,

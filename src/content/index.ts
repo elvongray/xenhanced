@@ -5,7 +5,10 @@ import {
   cleanupLocationDetectionContent,
   initLocationDetectionContent,
 } from '../features/location-detection/content/location-content'
-import type { SettingsResponse } from '../core/messaging/messages'
+import {
+  MESSAGE_TYPES,
+  type SettingsResponse,
+} from '../core/messaging/messages'
 import { sendMessage } from '../core/messaging/send-message'
 
 debugLog('content', 'Content script loaded')
@@ -28,7 +31,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 })
 
 async function syncLocationFeatureState() {
-  const settings = await sendMessage<SettingsResponse>({ type: 'settings.get' })
+  const settings = await sendMessage<SettingsResponse>({
+    type: MESSAGE_TYPES.settingsGet,
+  })
 
   if (settings.locationDetectionEnabled) {
     initLocationDetectionContent()

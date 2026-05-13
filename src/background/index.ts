@@ -1,7 +1,10 @@
 import { isFeatureEnabled, setFeatureEnabled } from '../core/settings/settings'
 import { debugLog, debugWarn } from '../core/utils/debug'
 import { locationDetectionFeature } from '../features/location-detection'
-import type { ExtensionMessage } from '../core/messaging/messages'
+import {
+  MESSAGE_TYPES,
+  type ExtensionMessage,
+} from '../core/messaging/messages'
 import {
   clearQueuedLocationRequests,
   detectLocation,
@@ -25,14 +28,14 @@ async function handleMessage(message: ExtensionMessage) {
   debugLog('background', 'Received message', message)
 
   switch (message.type) {
-    case 'settings.get':
+    case MESSAGE_TYPES.settingsGet:
       return {
         locationDetectionEnabled: await isFeatureEnabled(
           locationDetectionFeature.id,
           locationDetectionFeature.defaultEnabled,
         ),
       }
-    case 'settings.update':
+    case MESSAGE_TYPES.settingsUpdate:
       await setFeatureEnabled(message.payload.featureId, message.payload.enabled)
       if (
         message.payload.featureId === locationDetectionFeature.id &&
@@ -41,16 +44,16 @@ async function handleMessage(message: ExtensionMessage) {
         clearQueuedLocationRequests()
       }
       return { ok: true }
-    case 'feature.enable':
+    case MESSAGE_TYPES.featureEnable:
       await setFeatureEnabled(message.payload.featureId, true)
       return { ok: true }
-    case 'feature.disable':
+    case MESSAGE_TYPES.featureDisable:
       await setFeatureEnabled(message.payload.featureId, false)
       if (message.payload.featureId === locationDetectionFeature.id) {
         clearQueuedLocationRequests()
       }
       return { ok: true }
-    case 'location.detect': {
+    case MESSAGE_TYPES.locationDetect: {
       const enabled = await isFeatureEnabled(
         locationDetectionFeature.id,
         locationDetectionFeature.defaultEnabled,
@@ -71,7 +74,7 @@ async function handleMessage(message: ExtensionMessage) {
         }),
       }
     }
-    case 'location.retry':
+    case MESSAGE_TYPES.locationRetry:
       return {
         ok: true,
         result: await detectLocation(message.payload.handle, {

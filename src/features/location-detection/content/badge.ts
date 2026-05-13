@@ -140,5 +140,5 @@ function getOrCreateBadge(container: Element, tagName: 'span') {
 }
 
 function getMessage(key: string, fallback: string) {
-  return chrome.runtime.getMessage(key) || fallback
+  return chrome.i18n.getMessage(key) || fallback
 }

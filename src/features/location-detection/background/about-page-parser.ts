@@ -1,105 +1,97 @@
 import { debugWarn } from '../../../core/utils/debug'
 
-const LOCATION_LABEL_PATTERNS = [
-  /^location$/i,
-  /^country$/i,
-  /^region$/i,
-  /^account location$/i,
+const LOCATION_JSON_KEYS = [
+  'location',
+  'detected_location',
+  'detectedLocation',
+  'country',
+  'region',
 ]
 
+const LOCATION_LABEL_PATTERN =
+  /(?:location|country|region|account location)<\/[^>]+>\s*<[^>]+[^>]*>([^<]+)/i
+
 export function parseLocationFromAboutPage(html: string) {
-  const document = new DOMParser().parseFromString(html, 'text/html')
-  const parserError = document.querySelector('parsererror')
-
-  if (parserError) {
-    throw new Error('Unable to parse about page HTML.')
-  }
-
-  // Try stable markup first, then nearby labels, then embedded JSON payloads.
+  // MV3 background service workers do not expose DOMParser, so this parser
+  // stays text-based and focuses on likely server-rendered fields.
   return (
-    findLocationFromKnownAttributes(document) ??
-    findLocationNearLabels(document) ??
-    findLocationFromJsonPayload(document)
+    findLocationFromJsonPayload(html) ??
+    findLocationFromLabeledMarkup(html) ??
+    findLocationFromKnownAttributes(html)
   )
 }
 
-function findLocationFromKnownAttributes(document: Document) {
-  const candidates = [
-    '[data-testid*="location" i]',
-    '[aria-label*="location" i]',
-    '[aria-label*="country" i]',
-  ]
+function findLocationFromJsonPayload(html: string) {
+  for (const key of LOCATION_JSON_KEYS) {
+    const match = html.match(
+      new RegExp(`"${escapeRegExp(key)}"\\s*:\\s*"((?:\\\\.|[^"])*)"`, 'i'),
+    )
+    const locationText = cleanText(decodeJsonString(match?.[1]))
 
-  for (const selector of candidates) {
-    const element = document.querySelector(selector)
-    const text = cleanText(element?.textContent)
-
-    if (text) {
-      return text
+    if (locationText && !looksLikeUrlOrPath(locationText)) {
+      return locationText
     }
   }
 
   return undefined
 }
 
-function findLocationNearLabels(document: Document) {
-  const elements = [...document.querySelectorAll('span, div, dt, dd')]
-
-  for (const element of elements) {
-    const text = cleanText(element.textContent)
-
-    if (!text || !LOCATION_LABEL_PATTERNS.some((pattern) => pattern.test(text))) {
-      continue
-    }
-
-    // Some X settings pages render labels and values as adjacent nodes.
-    const nextText = cleanText(
-      element.nextElementSibling?.textContent ??
-        element.parentElement?.nextElementSibling?.textContent,
-    )
-
-    if (nextText && nextText !== text) {
-      return nextText
-    }
-  }
-
-  return undefined
+function findLocationFromLabeledMarkup(html: string) {
+  const match = stripAttributes(html).match(LOCATION_LABEL_PATTERN)
+  return cleanText(decodeHtml(match?.[1]))
 }
 
-function findLocationFromJsonPayload(document: Document) {
-  const scripts = [...document.querySelectorAll('script')]
-
-  for (const script of scripts) {
-    const text = script.textContent
-
-    if (!text || !text.includes('location')) {
-      continue
-    }
-
-    // Fallback for server-rendered state when visible selectors change.
-    const match = text.match(
-      /"(?:location|detected_location|country|region)"\s*:\s*"([^"]+)"/i,
-    )
-    const locationText = cleanText(match?.[1])
-
-    if (locationText) {
-      return decodeJsonString(locationText)
-    }
-  }
-
-  debugWarn('location-parser', 'No location selector matched about page HTML')
-  return undefined
+function findLocationFromKnownAttributes(html: string) {
+  const attributePattern =
+    /<(?:span|div)[^>]+(?:data-testid|aria-label)=["'][^"']*(?:location|country)[^"']*["'][^>]*>([\s\S]*?)<\/(?:span|div)>/i
+  const match = html.match(attributePattern)
+  return cleanText(decodeHtml(stripTags(match?.[1])))
 }
 
 function cleanText(value: string | null | undefined) {
   const text = value?.replace(/\s+/g, ' ').trim()
-  return text && text.length > 0 ? text : undefined
+
+  if (!text || text.length === 0) {
+    debugWarn('location-parser', 'No location selector matched about page HTML')
+    return undefined
+  }
+
+  return text
 }
 
-function decodeJsonString(value: string) {
+function stripAttributes(value: string) {
+  return value.replace(/<([a-z0-9-]+)\s+[^>]*>/gi, '<$1>')
+}
+
+function stripTags(value: string | null | undefined) {
+  return value?.replace(/<[^>]+>/g, ' ')
+}
+
+function decodeJsonString(value: string | null | undefined) {
+  if (!value) {
+    return undefined
+  }
+
   try {
     return JSON.parse(`"${value}"`) as string
   } catch {
     return value
   }
+}
+
+function decodeHtml(value: string | null | undefined) {
+  return value
+    ?.replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+}
+
+function looksLikeUrlOrPath(value: string) {
+  return /^(?:https?:\/\/|\/)/i.test(value)
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
