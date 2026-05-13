@@ -29,12 +29,31 @@ declare namespace chrome {
 
   namespace storage {
     const local: StorageArea
+    const onChanged: {
+      addListener(
+        callback: (
+          changes: Record<string, StorageChange>,
+          areaName: 'local' | 'sync' | 'managed' | 'session',
+        ) => void,
+      ): void
+      removeListener(
+        callback: (
+          changes: Record<string, StorageChange>,
+          areaName: 'local' | 'sync' | 'managed' | 'session',
+        ) => void,
+      ): void
+    }
 
     type StorageArea = {
       get<T extends Record<string, unknown>>(
         keys: string | string[] | Record<string, unknown> | null,
       ): Promise<T>
       set(items: Record<string, unknown>): Promise<void>
+    }
+
+    type StorageChange = {
+      oldValue?: unknown
+      newValue?: unknown
     }
   }
 
